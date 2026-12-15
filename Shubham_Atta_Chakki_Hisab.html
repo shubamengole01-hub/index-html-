@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6b3f22">
+<title>Shubham Atta Chakki Hisab</title>
+<style>
+:root{--brown:#6b3f22;--cream:#fff8ef;--ink:#29231e;--muted:#756b62;--line:#eadfd3;--green:#24734b;--red:#b23b32}
+*{box-sizing:border-box}body{margin:0;background:#f5f1eb;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:var(--brown);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#f1dfce;font-size:13px}
+main{max-width:650px;margin:auto;padding:14px 14px 36px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;overflow:auto}
+.tabs button{border:1px solid var(--line);background:white;color:var(--brown);border-radius:12px;padding:10px 13px;font-weight:650;white-space:nowrap}
+.tabs button.active{background:var(--brown);color:white;border-color:var(--brown)}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #39210b08}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric small{color:var(--muted);display:block;font-size:12px}.metric strong{font-size:22px;display:block;margin-top:4px}
+label{font-size:13px;font-weight:650;display:block;margin:11px 0 5px}
+input,select{width:100%;border:1px solid #d9cbbd;border-radius:10px;padding:12px;font:inherit;background:#fff}
+button.primary{width:100%;border:0;border-radius:12px;background:var(--brown);color:white;padding:13px;font:inherit;font-weight:700;margin-top:14px}
+button.secondary{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;color:var(--brown);font-weight:650}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.total{font-size:20px;font-weight:800;color:var(--brown);padding-top:10px}
+.item{border-bottom:1px solid var(--line);padding:11px 0;display:flex;justify-content:space-between;gap:10px}
+.item:last-child{border:0}.item strong{display:block}.item small{color:var(--muted)}
+.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#eee8e0;display:inline-block;margin-top:4px}
+.paid{color:var(--green)}.due{color:var(--red)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.empty{text-align:center;color:var(--muted);padding:22px 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<header><h1>🌾 Shubham Atta Chakki</h1><p>रोज का हिसाब • बिल • उधारी</p></header>
+<main>
+ <div class="tabs">
+  <button class="active" data-tab="home">डैशबोर्ड</button>
+  <button data-tab="add">नया बिल</button>
+  <button data-tab="history">हिसाब</button>
+  <button data-tab="backup">सेटिंग / बैकअप</button>
+ </div>
+ <section id="home" class="panel active">
+  <div class="grid">
+   <div class="card metric"><small>आज की कुल बिक्री</small><strong id="todayTotal">₹0</strong></div>
+   <div class="card metric"><small>आज मिले पैसे</small><strong id="todayPaid">₹0</strong></div>
+   <div class="card metric"><small>कुल बकाया</small><strong id="allDue">₹0</strong></div>
+   <div class="card metric"><small>कुल पिसाई (आज)</small><strong id="todayKg">0 kg</strong></div>
+  </div>
+  <div class="card"><div class="row"><strong>आज का हिसाब</strong><span id="todayCount" class="pill">0 बिल</span></div><div id="todayList" class="empty">आज अभी कोई बिल नहीं है।</div></div>
+ </section>
+ <section id="add" class="panel">
+  <div class="card">
+   <strong>नया पिसाई बिल</strong>
+   <label>ग्राहक का नाम *</label><input id="customer" placeholder="जैसे: रामू" autocomplete="name">
+   <label>मोबाइल नंबर (वैकल्पिक)</label><input id="phone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर">
+   <div class="grid">
+    <div><label>वजन (किलो) *</label><input id="kg" type="number" min="0.1" step="0.1" placeholder="जैसे 10"></div>
+    <div><label>रेट (₹ / किलो)</label><input id="rate" type="number" min="0" step="0.5" value="5"></div>
+   </div>
+   <div class="total">कुल बिल: <span id="billTotal">₹0.00</span></div>
+   <label>पैसे कैसे मिले?</label><select id="payment"><option value="cash">नकद पूरा</option><option value="upi">UPI पूरा</option><option value="due">उधारी / बाकी</option><option value="partial">कुछ पैसे मिले</option></select>
+   <div id="receivedWrap" style="display:none"><label>अभी कितने पैसे मिले? (₹)</label><input id="received" type="number" min="0" step="1" value="0"></div>
+   <label>तारीख</label><input id="date" type="date">
+   <label>नोट (वैकल्पिक)</label><input id="note" placeholder="कोई अतिरिक्त जानकारी">
+   <button class="primary" id="save">बिल सेव करें</button>
+   <p class="hint">बिल सेव होने के बाद हिसाब इस मोबाइल के ब्राउज़र में रहेगा।</p>
+  </div>
+ </section>
+ <section id="history" class="panel">
+  <div class="card">
+   <div class="row"><strong>पुराने बिल और बकाया</strong><button class="secondary" id="showAll">सभी</button></div>
+   <label>नाम से खोजें</label><input id="search" placeholder="ग्राहक का नाम लिखें">
+   <div id="historyList"></div>
+  </div>
+ </section>
+ <section id="backup" class="panel">
+  <div class="card">
+   <strong>ऐप की सेटिंग</strong>
+   <label>पिसाई का डिफ़ॉल्ट रेट (₹ / किलो)</label><input id="defaultRate" type="number" min="0" step="0.5" value="5">
+   <button class="primary" id="saveRate">रेट सेव करें</button>
+   <p class="hint">नया बिल बनाते समय यही रेट अपने आप आएगा। जरूरत हो तो हर बिल में बदल सकते हैं।</p>
+  </div>
+  <div class="card">
+   <strong>डेटा बैकअप</strong>
+   <p class="hint">मोबाइल बदलने या ब्राउज़र डेटा मिटने से पहले बैकअप डाउनलोड करें।</p>
+   <div class="actions"><button class="secondary" id="export">बैकअप डाउनलोड</button><button class="secondary" id="csv">Excel/CSV डाउनलोड</button></div>
+   <label>पुराना बैकअप वापस लाएँ</label><input id="restoreFile" type="file" accept="application/json">
+   <button class="primary" id="restore">बैकअप रिस्टोर करें</button>
+  </div>
+  <div class="card"><strong>ध्यान दें</strong><p class="hint">यह शुरुआती मोबाइल ऐप संस्करण है। डेटा इसी मोबाइल और इसी ब्राउज़र में सेव होता है। ऐप का डेटा सुरक्षित रखने के लिए नियमित बैकअप डाउनलोड करें।</p></div>
+ </section>
+ <footer>Shubham Atta Chakki Hisab • आपका अपना हिसाब ऐप</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let data=[];let defaultRate=5;let showAll=true;
+try{data=JSON.parse(localStorage.getItem('shubham_chakki_data')||'[]');defaultRate=Number(localStorage.getItem('shubham_chakki_rate')||5)}catch(e){data=[]}
+$('rate').value=defaultRate;$('defaultRate').value=defaultRate;$('date').value=today();
+function saveData(){localStorage.setItem('shubham_chakki_data',JSON.stringify(data));}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+function bill(){let n=(Number($('kg').value)||0)*(Number($('rate').value)||0);$('billTotal').textContent=money(n);if($('payment').value==='cash'||$('payment').value==='upi')$('received').value=n;}
+$('kg').addEventListener('input',bill);$('rate').addEventListener('input',bill);
+$('payment').addEventListener('change',()=>{$('receivedWrap').style.display=$('payment').value==='partial'?'block':'none';bill();});
+function paidAmount(x){return Number(x.paid)||0}
+function dueAmount(x){return Math.max(0,Number(x.total)-paidAmount(x))}
+function render(){
+ const t=today(), todays=data.filter(x=>x.date===t), total=todays.reduce((a,x)=>a+Number(x.total),0),paid=todays.reduce((a,x)=>a+paidAmount(x),0),kg=todays.reduce((a,x)=>a+Number(x.kg),0),due=data.reduce((a,x)=>a+dueAmount(x),0);
+ $('todayTotal').textContent=money(total);$('todayPaid').textContent=money(paid);$('allDue').textContent=money(due);$('todayKg').textContent=kg.toFixed(1)+' kg';$('todayCount').textContent=todays.length+' बिल';
+ $('todayList').innerHTML=todays.length?todays.slice().reverse().map(cardHTML).join(''):'आज अभी कोई बिल नहीं है।';
+ renderHistory();
+}
+function cardHTML(x){return `<div class="item"><div><strong>${esc(x.name)}</strong><small>${x.kg} kg × ${money(x.rate)} • ${x.date}</small><br><span class="pill">${x.method==='cash'?'नकद':x.method==='upi'?'UPI':x.method==='partial'?'कुछ जमा':'उधारी'}</span></div><div style="text-align:right"><strong>${money(x.total)}</strong><small class="${dueAmount(x)>0?'due':'paid'}">${dueAmount(x)>0?'बाकी '+money(dueAmount(x)):'पूरा जमा'}</small></div></div>`}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderHistory(){
+ let q=$('search').value.toLowerCase(),items=data.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.phone||'').includes(q));
+ if(!showAll)items=items.filter(x=>dueAmount(x)>0);
+ $('historyList').innerHTML=items.length?items.slice().reverse().map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small>${esc(x.phone||'मोबाइल नहीं')} • ${x.kg} kg • ${x.date}</small><br><span class="pill">${x.method==='cash'?'नकद':x.method==='upi'?'UPI':x.method==='partial'?'कुछ जमा':'उधारी'}</span>${dueAmount(x)>0?`<br><button class="secondary" style="margin-top:7px" onclick="collect('${x.id}')">बकाया जमा करें</button>`:''}</div><div style="text-align:right"><strong>${money(x.total)}</strong><small class="${dueAmount(x)>0?'due':'paid'}">${dueAmount(x)>0?'बाकी '+money(dueAmount(x)):'जमा'}</small><br><button class="secondary" style="margin-top:7px" onclick="removeBill('${x.id}')">हटाएँ</button></div></div>`).join(''):'<div class="empty">कोई रिकॉर्ड नहीं मिला।</div>';
+}
+window.collect=id=>{let x=data.find(a=>a.id===id);if(!x)return;let amt=Number(prompt('कितने रुपये जमा हुए? बाकी: '+dueAmount(x)));if(!amt||amt<=0)return;if(amt>dueAmount(x)){alert('रकम बाकी से ज्यादा है।');return;}x.paid=paidAmount(x)+amt;x.method='partial';saveData();render();};
+window.removeBill=id=>{if(confirm('यह बिल हटाना है?')){data=data.filter(x=>x.id!==id);saveData();render();}};
+$('save').onclick=()=>{
+ let name=$('customer').value.trim(),kg=Number($('kg').value),rate=Number($('rate').value),total=kg*rate,method=$('payment').value,paid=method==='cash'||method==='upi'?total:method==='partial'?Number($('received').value)||0:0;
+ if(!name||kg<=0||rate<0){alert('ग्राहक का नाम और सही वजन भरें।');return;}
+ if(paid<0||paid>total){alert('जमा रकम बिल से ज्यादा नहीं हो सकती।');return;}
+ data.push({id:String(Date.now())+Math.random().toString(16).slice(2),name,phone:$('phone').value.trim(),kg,rate,total,paid,method,date:$('date').value||today(),note:$('note').value.trim()});
+ saveData();$('customer').value='';$('phone').value='';$('kg').value='';$('payment').value='cash';$('receivedWrap').style.display='none';$('note').value='';$('date').value=today();bill();render();document.querySelector('[data-tab="home"]').click();alert('बिल सेव हो गया।');
+};
+$('search').addEventListener('input',renderHistory);$('showAll').onclick=()=>{showAll=!showAll;$('showAll').textContent=showAll?'सभी':'सिर्फ बकाया';renderHistory();};
+$('saveRate').onclick=()=>{defaultRate=Number($('defaultRate').value)||0;localStorage.setItem('shubham_chakki_rate',defaultRate);$('rate').value=defaultRate;bill();alert('रेट सेव हो गया।');};
+$('export').onclick=()=>download('shubham-chakki-backup.json',JSON.stringify({version:1,rate:defaultRate,records:data},null,2),'application/json');
+$('csv').onclick=()=>{let rows=[['नाम','मोबाइल','तारीख','वजन kg','रेट','कुल बिल','जमा','बाकी','नोट'],...data.map(x=>[x.name,x.phone,x.date,x.kg,x.rate,x.total,paidAmount(x),dueAmount(x),x.note||''])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('shubham-chakki-hisab.csv','\ufeff'+csv,'text/csv');};
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$('restore').onclick=()=>{let f=$('restoreFile').files[0];if(!f){alert('पहले बैकअप फाइल चुनें।');return;}let r=new FileReader();r.onload=()=>{try{let b=JSON.parse(r.result);if(!Array.isArray(b.records))throw 0;if(!confirm('मौजूदा हिसाब की जगह बैकअप लोड होगा। जारी रखें?'))return;data=b.records;defaultRate=Number(b.rate)||5;saveData();localStorage.setItem('shubham_chakki_rate',defaultRate);$('rate').value=defaultRate;$('defaultRate').value=defaultRate;render();alert('बैकअप वापस आ गया।');}catch(e){alert('यह सही बैकअप फाइल नहीं है।');}};r.readAsText(f);};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+render();bill();
+</script>
+</body></html>
